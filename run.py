@@ -19,8 +19,8 @@ def init_database_defaults():
         biz = Business.query.first()
         if not biz:
             biz = Business(
-                name=app.config.get("SELLER_NAME", "A K Dharia & Co."),
-                gstin=app.config.get("SELLER_GSTIN", "27AACPD1661L1ZU"),
+                name=app.config.get("SELLER_NAME", "Your Business Name"),
+                gstin=app.config.get("SELLER_GSTIN", ""),
                 state=app.config.get("SELLER_STATE", "Maharashtra"),
                 address=app.config.get("SELLER_ADDRESS", ""),
                 phone=app.config.get("SELLER_PHONE", ""),

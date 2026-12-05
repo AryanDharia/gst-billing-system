@@ -19,15 +19,12 @@ class Config:
     WTF_CSRF_ENABLED = True
 
     # Business / Seller Default Details
-    SELLER_NAME = os.environ.get("SELLER_NAME", "A K Dharia & Co.")
-    SELLER_GSTIN = os.environ.get("SELLER_GSTIN", "27AACPD1661L1ZU")
+    SELLER_NAME = os.environ.get("SELLER_NAME", "Your Business Name")
+    SELLER_GSTIN = os.environ.get("SELLER_GSTIN", "")
     SELLER_STATE = os.environ.get("SELLER_STATE", "Maharashtra")
-    SELLER_ADDRESS = os.environ.get(
-        "SELLER_ADDRESS",
-        "Building No. 13/15 Darayasthan Street, Office - 15 1st Floor, Vadgadi Masjid Bunder, Mumbai - 400003, Maharashtra"
-    )
-    SELLER_PHONE = os.environ.get("SELLER_PHONE", "9869465462")
-    SELLER_EMAIL = os.environ.get("SELLER_EMAIL", "contact@akdharia.com")
+    SELLER_ADDRESS = os.environ.get("SELLER_ADDRESS", "")
+    SELLER_PHONE = os.environ.get("SELLER_PHONE", "")
+    SELLER_EMAIL = os.environ.get("SELLER_EMAIL", "")
 
 
 class DevelopmentConfig(Config):

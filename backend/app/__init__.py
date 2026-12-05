@@ -60,8 +60,8 @@ def create_app(config_name=None):
             pass
 
         return {
-            "seller_name": app.config.get("SELLER_NAME", "A K Dharia & Co."),
-            "seller_gstin": app.config.get("SELLER_GSTIN", "27AACPD1661L1ZU"),
+            "seller_name": app.config.get("SELLER_NAME", "Your Business Name"),
+            "seller_gstin": app.config.get("SELLER_GSTIN", ""),
             "seller_state": app.config.get("SELLER_STATE", "Maharashtra"),
             "seller_address": app.config.get("SELLER_ADDRESS", ""),
             "seller_phone": app.config.get("SELLER_PHONE", ""),

@@ -222,12 +222,12 @@ def generate_invoice_pdf(
         total_qty = sum((it.get("qty", 1) if isinstance(it, dict) else it.quantity for it in inv_items), 0)
         invoice_id = None
 
-    seller_name = seller_details.get("name") or "A K Dharia & Co."
-    seller_gstin = seller_details.get("gstin") or "27AACPD1661L1ZU"
+    seller_name = seller_details.get("name") or "Your Business Name"
+    seller_gstin = seller_details.get("gstin") or ""
     seller_state = seller_details.get("state") or "Maharashtra"
-    seller_addr = seller_details.get("address") or "Commercial Estate, Main Road"
-    seller_phone = seller_details.get("phone") or "+91 98765 43210"
-    seller_email = seller_details.get("email") or "billing@akdharia.com"
+    seller_addr = seller_details.get("address") or ""
+    seller_phone = seller_details.get("phone") or ""
+    seller_email = seller_details.get("email") or ""
 
     # 3. Seller Box & Meta Grid
     seller_cell_p = [

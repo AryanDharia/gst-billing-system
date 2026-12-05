@@ -7,7 +7,7 @@ def test_view_settings(client, app):
     res = client.get("/settings")
     assert res.status_code == 200
     assert b"Seller &amp; Business Profile" in res.data or b"Seller & Business Profile" in res.data
-    assert b"A K Dharia & Co." in res.data
+    assert b"A K Dharia &amp; Co." in res.data or b"A K Dharia & Co." in res.data
 
 
 def test_update_seller_name_and_details(client, app):

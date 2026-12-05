@@ -32,8 +32,8 @@ def get_current_business():
     biz = Business.query.first()
     if not biz:
         biz = Business(
-            name=current_app.config.get("SELLER_NAME", "A K Dharia & Co."),
-            gstin=current_app.config.get("SELLER_GSTIN", "27AACPD1661L1ZU"),
+            name=current_app.config.get("SELLER_NAME", "Your Business Name"),
+            gstin=current_app.config.get("SELLER_GSTIN", ""),
             state=current_app.config.get("SELLER_STATE", "Maharashtra"),
             address=current_app.config.get("SELLER_ADDRESS", ""),
             phone=current_app.config.get("SELLER_PHONE", ""),
