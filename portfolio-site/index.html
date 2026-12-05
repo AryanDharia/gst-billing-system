@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GST Billing System | Python &amp; Flask Portfolio</title>
+  <meta name="description" content="A full-featured GST Billing and Invoicing web application built with Python, Flask, SQLite, SQLAlchemy, and ReportLab." />
+  <link rel="stylesheet" href="./assets/style.css" />
+</head>
+<body>
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">GST</span>
+        <span>GST Billing System</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="nav-links" id="navLinks">
+        <a href="#features">Features</a>
+        <a href="#screenshots">UI Preview</a>
+        <a href="#tech">Tech Stack</a>
+        <a href="#architecture">Architecture</a>
+        <a href="https://github.com/AryanDharia/gst-billing-system" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="pill">Python &bull; Flask &bull; SQLite &bull; ReportLab</div>
+          <h1>Production-Ready <span class="gradient-text">GST Billing &amp; Invoicing</span> System</h1>
+          <p class="hero-desc">
+            A full-stack web application for Indian GST invoicing featuring automated CGST/SGST &amp; IGST tax calculation,
+            Decimal-precision accounting, inventory &amp; customer management, QR-verified A4 tax invoices, and PDF generation.
+          </p>
+          <div class="hero-actions">
+            <a href="https://github.com/AryanDharia/gst-billing-system" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              View on GitHub
+            </a>
+            <a href="#screenshots" class="btn btn-secondary">Explore UI &amp; Invoice</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat">
+              <span class="stat-value">Decimal</span>
+              <span class="stat-label">Exact Monetary Math</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value">44+</span>
+              <span class="stat-label">Automated Pytest Cases</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value">A4 PDF</span>
+              <span class="stat-label">ReportLab + QR Verify</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Mini Tax Calculator Preview -->
+        <div class="hero-card">
+          <div class="card-header">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+            <span class="card-title">Live GST Engine Demo</span>
+          </div>
+          <div class="calc-body">
+            <div class="calc-row">
+              <label for="calcAmount">Taxable Amount (&#8377;)</label>
+              <input type="number" id="calcAmount" value="10000" min="0" step="100" />
+            </div>
+            <div class="calc-row">
+              <label for="calcRate">GST Rate (%)</label>
+              <select id="calcRate">
+                <option value="5">5%</option>
+                <option value="12">12%</option>
+                <option value="18" selected>18%</option>
+                <option value="28">28%</option>
+              </select>
+            </div>
+            <div class="calc-row">
+              <label for="calcType">Supply Type</label>
+              <select id="calcType">
+                <option value="intra" selected>Intrastate (CGST + SGST)</option>
+                <option value="inter">Interstate (IGST)</option>
+              </select>
+            </div>
+            <div class="calc-divider"></div>
+            <div class="calc-output" id="calcOutput">
+              <div class="out-line"><span>CGST (9%):</span><strong id="outCgst">&#8377;900.00</strong></div>
+              <div class="out-line"><span>SGST (9%):</span><strong id="outSgst">&#8377;900.00</strong></div>
+              <div class="out-line"><span>IGST (0%):</span><strong id="outIgst">&#8377;0.00</strong></div>
+              <div class="out-line total"><span>Grand Total:</span><strong id="outTotal">&#8377;11,800.00</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Key Features -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Key Features</h2>
+          <p>Designed with clean separation of concerns between routes, services, and database models.</p>
+        </div>
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon">&#9878;</div>
+            <h3>Central GST Tax Engine</h3>
+            <p>Automatically determines Intrastate (50/50 CGST + SGST) vs. Interstate (100% IGST) based on seller and buyer states using Python <code>Decimal</code>.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">&#128196;</div>
+            <h3>A4 Tax Invoice &amp; PDF</h3>
+            <p>Generates formal A4 tax invoices with HSN/SAC tax breakdown, amount in words (INR), transport details, and ReportLab PDF export.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">&#128241;</div>
+            <h3>Online QR Verification</h3>
+            <p>Each invoice embeds a dynamically generated QR code linking directly to the persistent invoice record for instant verification.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">&#128230;</div>
+            <h3>Inventory &amp; Customers</h3>
+            <p>Full CRUD for products (SKU, HSN/SAC, GST rate, stock) and customers (GSTIN, state, billing/shipping addresses) with auto stock deduction.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">&#128722;</div>
+            <h3>Secure Cart &amp; Checkout</h3>
+            <p>Session-based cart with server-side price lookup, CSRF protection via Flask-WTF, discount support (% or flat), and sequential <code>INV-YYYY-XXXXX</code> numbering.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">&#9881;</div>
+            <h3>Seller Profile Settings</h3>
+            <p>Configurable business name, GSTIN, state, address, and contact details persisted in SQLite via SQLAlchemy.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- UI & Invoice Preview -->
+    <section id="screenshots" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Dashboard &amp; Invoice UI</h2>
+          <p>Interactive preview of the billing workflow and A4 Tax Invoice layout.</p>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="billing">Billing &amp; Cart</button>
+          <button class="tab-btn" data-tab="invoice">A4 Tax Invoice</button>
+          <button class="tab-btn" data-tab="inventory">Inventory &amp; Customers</button>
+        </div>
+
+        <div class="tab-panel active" id="tab-billing">
+          <div class="mockup-window">
+            <div class="mockup-bar">
+              <span></span><span></span><span></span>
+              <div class="mockup-url">http://127.0.0.1:5000/</div>
+            </div>
+            <div class="mockup-content">
+              <div class="mock-nav">
+                <strong>GST Billing</strong>
+                <div class="mock-links">
+                  <span class="active">Billing / Cart</span>
+                  <span>Products</span>
+                  <span>Customers</span>
+                  <span>Invoices</span>
+                  <span>Settings</span>
+                </div>
+              </div>
+              <div class="mock-grid">
+                <div class="mock-box">
+                  <h4>Quick Add to Cart</h4>
+                  <div class="mock-row"><span>Stainless Steel Bolts M10 (HSN 7318)</span><span>&#8377;12.00 &bull; 18% GST</span></div>
+                  <div class="mock-row"><span>Copper Wire 2.5mm (HSN 7408)</span><span>&#8377;45.00 &bull; 18% GST</span></div>
+                  <div class="mock-row"><span>Industrial Lubricant 5L (HSN 2710)</span><span>&#8377;850.00 &bull; 18% GST</span></div>
+                </div>
+                <div class="mock-box">
+                  <h4>Checkout Summary</h4>
+                  <div class="mock-row"><span>Taxable Value</span><span>&#8377;23,050.00</span></div>
+                  <div class="mock-row"><span>IGST (18%)</span><span>&#8377;4,149.00</span></div>
+                  <div class="mock-row highlight"><span>Grand Total</span><span>&#8377;27,200.00</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="tab-invoice">
+          <div class="mockup-window">
+            <div class="mockup-bar">
+              <span></span><span></span><span></span>
+              <div class="mockup-url">http://127.0.0.1:5000/invoices/1</div>
+            </div>
+            <div class="mockup-content invoice-paper">
+              <div class="inv-header">
+                <div></div>
+                <div class="inv-title">TAX INVOICE</div>
+                <div class="inv-badge">ORIGINAL FOR RECIPIENT</div>
+              </div>
+              <div class="inv-meta">
+                <div>
+                  <strong>A K Dharia &amp; Co.</strong><br />
+                  GSTIN: 27AACPD1661L1ZU<br />
+                  State: Maharashtra
+                </div>
+                <div>
+                  <strong>Invoice #:</strong> INV-2026-00001<br />
+                  <strong>Place of Supply:</strong> Maharashtra<br />
+                  <strong>Amount Payable:</strong> &#8377;27,200.00
+                </div>
+              </div>
+              <div class="inv-footer-boxes">
+                <div><strong>Transport Details:</strong><br />Standard Road Dispatch &bull; DL-01-AB-1024</div>
+                <div><strong>Verify Bill Online:</strong><br />QR Code &rarr; /invoices/1</div>
+                <div><strong>Authorized Signatory</strong><br />For A K Dharia &amp; Co.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="tab-inventory">
+          <div class="mockup-window">
+            <div class="mockup-bar">
+              <span></span><span></span><span></span>
+              <div class="mockup-url">http://127.0.0.1:5000/products/</div>
+            </div>
+            <div class="mockup-content">
+              <div class="mock-box">
+                <h4>Product Catalog &amp; Customer Directory</h4>
+                <div class="mock-row"><span>SKU: TEST-SKU-001 &bull; High Pressure Ball Valve</span><span>Stock: 50 pcs &bull; 18% GST</span></div>
+                <div class="mock-row"><span>Customer: Gujarat Chem Corp (24AAACG9999G1Z1)</span><span>State: Gujarat (Interstate)</span></div>
+                <div class="mock-row"><span>Customer: Acme Industries Ltd (27AAACA1234A1Z5)</span><span>State: Maharashtra (Intrastate)</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technologies Used -->
+    <section id="tech" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Technologies Used</h2>
+          <p>Built with reliable, maintainable open-source tools.</p>
+        </div>
+        <div class="tech-grid">
+          <div class="tech-item"><strong>Python 3.13</strong><span>Core language &amp; Decimal math</span></div>
+          <div class="tech-item"><strong>Flask</strong><span>Web framework &amp; Blueprints</span></div>
+          <div class="tech-item"><strong>SQLite &amp; SQLAlchemy</strong><span>Relational persistence</span></div>
+          <div class="tech-item"><strong>HTML5 &amp; CSS3</strong><span>Tailwind &amp; Print A4 layout</span></div>
+          <div class="tech-item"><strong>JavaScript</strong><span>Interactive UI &amp; print controls</span></div>
+          <div class="tech-item"><strong>ReportLab &amp; QRCode</strong><span>PDF &amp; verification QR</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Project Architecture -->
+    <section id="architecture" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Clean Project Structure</h2>
+          <p>Modular backend, frontend templates, and automated pytest suite.</p>
+        </div>
+        <pre class="code-block">gst-billing-system/
+├── backend/
+│   ├── app/
+│   │   ├── models/          # Business, Product, Customer, Invoice, InvoiceItem
+│   │   ├── routes/          # main, products, customers, invoices
+│   │   └── services/        # tax_service, invoice_service, pdf_service
+│   └── config.py
+├── frontend/
+│   └── templates/           # Jinja2 HTML templates
+├── tests/                   # 44 automated pytest tests
+├── run.py                   # Entry point
+└── start_app.bat            # Windows one-click launcher</pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>Built by <strong>Aryan Dharia</strong> &bull; GST Billing System</p>
+      <a href="https://github.com/AryanDharia/gst-billing-system" target="_blank" rel="noopener noreferrer">
+        github.com/AryanDharia/gst-billing-system
+      </a>
+    </div>
+  </footer>
+
+  <script src="./assets/script.js"></script>
+</body>
+</html>
