@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Invoice History - GST Billing{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto space-y-6">
+  <!-- Top bar -->
+  <div class="flex flex-wrap justify-between items-center gap-4">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-100">Invoice History</h1>
+      <p class="text-sm text-gray-400">All saved GST tax invoices and audit history</p>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- Clear All Invoices Button -->
+      {% if invoices %}
+      <form action="{{ url_for('invoices.clear_all') }}" method="POST" class="inline" onsubmit="return confirm('⚠️ WARNING: Are you sure you want to delete ALL invoice history? This will permanently erase all invoices and line items.');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="bg-red-700/80 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          Clear All Invoices
+        </button>
+      </form>
+      {% endif %}
+
+      <!-- Search Form -->
+      <form method="GET" action="{{ url_for('invoices.index') }}" class="flex gap-2">
+        <input type="text" name="q" value="{{ search }}" placeholder="Search invoice no..."
+               class="px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white focus:outline-none focus:ring-1 focus:ring-blue-500">
+        <button type="submit" class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-lg text-sm text-white font-medium">Search</button>
+        {% if search %}
+        <a href="{{ url_for('invoices.index') }}" class="bg-gray-800 hover:bg-gray-700 px-3 py-2 rounded-lg text-sm text-gray-400">Clear</a>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+
+  <!-- Invoices List Table -->
+  <div class="bg-gray-800 rounded-xl overflow-hidden border border-gray-700 shadow-md">
+    <table class="w-full text-sm text-left">
+      <thead class="bg-gray-700 text-gray-200">
+        <tr>
+          <th class="px-4 py-3">Invoice No</th>
+          <th class="px-4 py-3">Date</th>
+          <th class="px-4 py-3">Customer</th>
+          <th class="px-4 py-3">State</th>
+          <th class="px-4 py-3 text-right">Taxable</th>
+          <th class="px-4 py-3 text-right">GST Total</th>
+          <th class="px-4 py-3 text-right">Grand Total</th>
+          <th class="px-4 py-3 text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-700">
+        {% for inv in invoices %}
+        <tr class="hover:bg-gray-700/50">
+          <td class="px-4 py-3 font-mono font-bold text-blue-300">{{ inv.invoice_number }}</td>
+          <td class="px-4 py-3 text-xs text-gray-400">{{ inv.invoice_date.strftime("%d-%m-%Y %H:%M") }}</td>
+          <td class="px-4 py-3 font-medium text-white">{{ inv.customer.name if inv.customer else "N/A" }}</td>
+          <td class="px-4 py-3 text-gray-300 text-xs">{{ inv.customer.state if inv.customer else "-" }}</td>
+          <td class="px-4 py-3 text-right font-mono text-gray-300">₹{{ "%.2f"|format(inv.taxable_value) }}</td>
+          <td class="px-4 py-3 text-right font-mono text-gray-300">
+            {% if inv.igst > 0 %}
+              ₹{{ "%.2f"|format(inv.igst) }} <span class="text-xs text-yellow-400">(IGST)</span>
+            {% else %}
+              ₹{{ "%.2f"|format(inv.cgst + inv.sgst) }} <span class="text-xs text-green-400">(CGST+SGST)</span>
+            {% endif %}
+          </td>
+          <td class="px-4 py-3 text-right font-mono font-bold text-white">₹{{ "%.2f"|format(inv.grand_total) }}</td>
+          <td class="px-4 py-3 text-right space-x-2">
+            <a href="{{ url_for('invoices.view', invoice_id=inv.id) }}" class="text-blue-400 hover:underline text-xs">View</a>
+            <a href="{{ url_for('invoices.download_pdf', invoice_id=inv.id) }}" class="text-green-400 hover:underline text-xs">PDF</a>
+            <form action="{{ url_for('invoices.delete', invoice_id=inv.id) }}" method="POST" class="inline" onsubmit="return confirm('Delete invoice {{ inv.invoice_number }}?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="text-red-400 hover:text-red-300 hover:underline text-xs ml-1">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" class="px-4 py-8 text-center text-gray-400">No invoices generated yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

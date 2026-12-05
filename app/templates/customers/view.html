@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Customer: {{ customer.name }} - GST Billing{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-8">
+  <div class="flex justify-between items-center border-b border-gray-700 pb-4">
+    <div>
+      <h1 class="text-2xl font-bold text-blue-400">Customer Details: {{ customer.name }}</h1>
+      <p class="text-xs text-gray-400">Customer ID #{{ customer.id }} &bull; State: {{ customer.state }}</p>
+    </div>
+    <a href="{{ url_for('customers.index') }}" class="text-gray-400 hover:text-white text-sm">&larr; Back to Directory</a>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+    <!-- Left Column: Edit Form -->
+    <div class="bg-gray-800 p-6 rounded-2xl shadow-xl border border-gray-700 md:col-span-1">
+      <h2 class="text-lg font-bold text-gray-200 mb-4">Edit Customer Info</h2>
+      <form action="{{ url_for('customers.edit', customer_id=customer.id) }}" method="POST" class="space-y-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Full Name *</label>
+          <input type="text" name="name" value="{{ customer.name }}" required class="w-full bg-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">State (for GST rule) *</label>
+          <input type="text" name="state" value="{{ customer.state }}" required class="w-full bg-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Phone</label>
+          <input type="text" name="phone" value="{{ customer.phone or '' }}" class="w-full bg-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Email</label>
+          <input type="email" name="email" value="{{ customer.email or '' }}" class="w-full bg-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">GSTIN</label>
+          <input type="text" name="gstin" value="{{ customer.gstin or '' }}" class="w-full bg-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Billing Address</label>
+          <textarea name="billing_address" rows="2" class="w-full bg-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none">{{ customer.billing_address or '' }}</textarea>
+        </div>
+
+        <div class="pt-2">
+          <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-lg text-sm transition">
+            Update Customer
+          </button>
+        </div>
+      </form>
+
+      <form action="{{ url_for('customers.delete', customer_id=customer.id) }}" method="POST" class="mt-3 pt-3 border-t border-gray-700" onsubmit="return confirm('⚠️ Are you sure you want to delete customer {{ customer.name }}?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="w-full bg-red-700/80 hover:bg-red-700 text-white font-semibold py-1.5 rounded-lg text-xs transition">
+          Delete Customer
+        </button>
+      </form>
+    </div>
+
+    <!-- Right Column: Customer's Invoices History -->
+    <div class="bg-gray-800 p-6 rounded-2xl shadow-xl border border-gray-700 md:col-span-2 space-y-4">
+      <h2 class="text-lg font-bold text-gray-200">Invoices for {{ customer.name }}</h2>
+
+      <div class="overflow-x-auto rounded-lg border border-gray-700">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-gray-700 text-gray-200">
+            <tr>
+              <th class="px-4 py-3">Invoice No</th>
+              <th class="px-4 py-3">Date</th>
+              <th class="px-4 py-3 text-right">Grand Total</th>
+              <th class="px-4 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-700">
+            {% for inv in invoices %}
+            <tr class="hover:bg-gray-700/50">
+              <td class="px-4 py-3 font-mono font-medium text-blue-300">{{ inv.invoice_number }}</td>
+              <td class="px-4 py-3 text-gray-400 text-xs">{{ inv.invoice_date.strftime("%d-%m-%Y") }}</td>
+              <td class="px-4 py-3 text-right font-mono font-semibold text-white">₹{{ "%.2f"|format(inv.grand_total) }}</td>
+              <td class="px-4 py-3 text-right space-x-2">
+                <a href="{{ url_for('invoices.view', invoice_id=inv.id) }}" class="text-blue-400 hover:underline text-xs">View</a>
+                <a href="{{ url_for('invoices.download_pdf', invoice_id=inv.id) }}" class="text-green-400 hover:underline text-xs">PDF</a>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4" class="px-4 py-6 text-center text-gray-400">No invoices issued to this customer yet.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

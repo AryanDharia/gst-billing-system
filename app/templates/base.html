@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}GST Billing System{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @media print {
+      header, footer, .no-print, .print\:hidden {
+        display: none !important;
+      }
+      body {
+        background-color: white !important;
+        color: #111827 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      main {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col font-sans">
+  <!-- Top Navigation Bar -->
+  <header class="bg-gray-800 border-b border-gray-700 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap justify-between items-center gap-4">
+      <div class="flex items-center space-x-3">
+        <a href="{{ url_for('main.home') }}" class="text-xl font-bold tracking-tight text-blue-400 hover:text-blue-300">
+          GST Billing
+        </a>
+        <span class="text-xs px-2 py-0.5 rounded bg-blue-900 text-blue-200 border border-blue-700">Enterprise</span>
+      </div>
+
+      <nav class="flex items-center space-x-1 sm:space-x-3 text-sm font-medium">
+        <a href="{{ url_for('main.home') }}" class="px-3 py-1.5 rounded-lg hover:bg-gray-700 transition">Billing / Cart</a>
+        <a href="{{ url_for('products.index') }}" class="px-3 py-1.5 rounded-lg hover:bg-gray-700 transition">Products</a>
+        <a href="{{ url_for('customers.index') }}" class="px-3 py-1.5 rounded-lg hover:bg-gray-700 transition">Customers</a>
+        <a href="{{ url_for('invoices.index') }}" class="px-3 py-1.5 rounded-lg hover:bg-gray-700 transition">Invoices</a>
+        <a href="{{ url_for('main.business_settings') }}" class="px-3 py-1.5 rounded-lg hover:bg-gray-700 transition">Settings</a>
+      </nav>
+
+      <div class="flex items-center gap-2 text-xs">
+        <span class="text-gray-400">Seller:</span>
+        <a href="{{ url_for('main.business_settings') }}" class="text-blue-300 hover:text-blue-200 font-semibold underline decoration-dotted" title="Click to edit seller details">
+          {{ seller_name }}
+        </a>
+        <span class="text-gray-400">({{ seller_state }})</span>
+        <a href="{{ url_for('main.business_settings') }}" class="px-2 py-0.5 rounded bg-gray-700 hover:bg-gray-600 text-gray-200 text-xs transition">
+          Change
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Flash Messages Alert Bar -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 w-full">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="space-y-2 mb-4">
+          {% for category, message in messages %}
+            {% set alert_color = "bg-blue-900 border-blue-600 text-blue-100" %}
+            {% if category == "error" %}
+              {% set alert_color = "bg-red-900 border-red-600 text-red-100" %}
+            {% elif category == "success" %}
+              {% set alert_color = "bg-green-900 border-green-600 text-green-100" %}
+            {% elif category == "warning" %}
+              {% set alert_color = "bg-yellow-900 border-yellow-600 text-yellow-100" %}
+            {% endif %}
+            <div class="p-3 border rounded-lg text-sm flex justify-between items-center {{ alert_color }}">
+              <span>{{ message }}</span>
+              <button onclick="this.parentElement.remove()" class="text-lg font-bold leading-none ml-4">&times;</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <!-- Main Content Block -->
+  <main class="flex-grow container mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-gray-800 border-t border-gray-700 py-4 text-center text-xs text-gray-400">
+    <p>{{ seller_name }} &bull; GSTIN: {{ seller_gstin }} &bull; State: {{ seller_state }}</p>
+  </footer>
+</body>
+</html>

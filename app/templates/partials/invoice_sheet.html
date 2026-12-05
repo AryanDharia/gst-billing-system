@@ -1,0 +1,335 @@
+<!-- Canonical White A4 GST Tax Invoice Template matching exact image specification -->
+<div class="bg-white text-gray-900 border-2 border-gray-800 shadow-xl max-w-4xl mx-auto my-4 text-xs font-sans leading-tight">
+
+  <!-- 1. Header Row -->
+  <div class="border-b border-gray-800 px-4 py-2 flex items-center justify-between">
+    <div class="w-24"></div>
+    <div class="flex-1 text-center font-bold text-xl md:text-2xl tracking-[0.25em] text-[#1d4ed8] uppercase">
+      TAX INVOICE
+    </div>
+    <div class="w-36 text-right">
+      <span class="text-[10px] font-semibold tracking-wider text-gray-600 uppercase border border-gray-400 px-1.5 py-0.5 rounded-sm whitespace-nowrap">
+        ORIGINAL FOR RECIPIENT
+      </span>
+    </div>
+  </div>
+
+  <!-- 2. Seller Info & Invoice Metadata Box -->
+  <div class="grid grid-cols-1 md:grid-cols-2 border-b border-gray-800 divide-y md:divide-y-0 md:divide-x divide-gray-800">
+    <!-- Left: Seller Info -->
+    <div class="p-3 flex gap-3 items-start">
+      <div class="w-11 h-11 rounded-full bg-blue-600 text-white flex-shrink-0 flex items-center justify-center shadow-sm mt-0.5">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+        </svg>
+      </div>
+      <div class="space-y-0.5 text-[11px] leading-relaxed">
+        <h2 class="font-bold text-sm text-gray-950 uppercase tracking-tight">{{ seller.name }}</h2>
+        <p class="text-gray-800"><span class="font-semibold text-gray-900">GSTIN:</span> {{ seller.gstin }}</p>
+        <p class="text-gray-700">{{ seller.address or "Commercial Complex, Main Road" }}</p>
+        <p class="text-gray-700">{{ seller.state }}</p>
+        {% if seller.phone %}<p class="text-gray-700"><span class="font-medium">Mobile:</span> {{ seller.phone }}</p>{% endif %}
+        {% if seller.email %}<p class="text-gray-700"><span class="font-medium">Email:</span> {{ seller.email }}</p>{% endif %}
+      </div>
+    </div>
+
+    <!-- Right: Invoice Metadata Grid (2x2) -->
+    <div class="grid grid-cols-2 divide-x divide-gray-800 text-[11px]">
+      <div class="p-2.5 border-b border-gray-800">
+        <div class="text-gray-600 text-[10px]">Invoice #: <span class="sr-only">Invoice No:</span></div>
+        <div class="font-bold text-xs text-gray-950 mt-0.5 font-mono">{{ invoice_no }}</div>
+      </div>
+      <div class="p-2.5 border-b border-gray-800">
+        <div class="text-gray-600 text-[10px]">Invoice Date:</div>
+        <div class="font-bold text-xs text-gray-950 mt-0.5">{{ date }}</div>
+      </div>
+      <div class="p-2.5">
+        <div class="text-gray-600 text-[10px]">Place of Supply:</div>
+        <div class="font-semibold text-xs text-gray-950 mt-0.5">{{ transport_details.place_of_supply }}</div>
+      </div>
+      <div class="p-2.5">
+        <div class="text-gray-600 text-[10px]">Due Date:</div>
+        <div class="font-bold text-xs text-gray-950 mt-0.5">{{ due_date }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Customer Details & Shipping Address Box -->
+  <div class="grid grid-cols-1 md:grid-cols-2 border-b border-gray-800 divide-y md:divide-y-0 md:divide-x divide-gray-800 text-[11px]">
+    <!-- Billed To (Customer) -->
+    <div class="p-3 space-y-0.5 leading-relaxed">
+      <div class="text-gray-600 font-semibold text-[10px] uppercase tracking-wider">Customer Details:</div>
+      <div class="font-bold text-sm text-gray-950">{{ customer.name }}</div>
+      <div class="text-gray-600 font-semibold text-[10px] uppercase tracking-wider mt-1">Billing Address:</div>
+      <div class="text-gray-800">{{ customer.billing_address or customer.shipping_address or "Standard Commercial Billing Address" }}</div>
+      <div class="text-gray-800"><span class="font-semibold text-gray-900">Phone:</span> {{ customer.phone or "N/A" }}</div>
+      <div class="text-gray-800"><span class="font-semibold text-gray-900">GSTIN:</span> <span class="font-mono font-medium">{{ customer.gstin or "Unregistered / NA" }}</span></div>
+      <div class="text-gray-800"><span class="font-semibold text-gray-900">Email:</span> {{ customer.email or "N/A" }}</div>
+      <div class="text-gray-800"><span class="font-semibold text-gray-900">State:</span> {{ customer.state or transport_details.place_of_supply }}</div>
+    </div>
+
+    <!-- Shipped To (Shipping Address) -->
+    <div class="p-3 space-y-0.5 leading-relaxed">
+      <div class="font-bold text-xs text-gray-950 uppercase tracking-wide">Shipping Address:</div>
+      <div class="text-gray-800 mt-1">{{ customer.shipping_address or customer.billing_address or "Same as Billing Address" }}</div>
+      <div class="text-gray-800 mt-2"><span class="font-semibold text-gray-900">State of Supply:</span> {{ customer.state or transport_details.place_of_supply }}</div>
+      <div class="mt-3 pt-2 border-t border-gray-200 text-[10px] text-gray-600">
+        Supply Type:
+        {% if is_interstate %}
+          <span class="font-bold text-blue-800">Interstate (IGST Applicable)</span>
+        {% else %}
+          <span class="font-bold text-emerald-800">Intrastate (CGST + SGST Applicable)</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Items Table -->
+  <div class="overflow-x-auto border-b border-gray-800">
+    <table class="w-full text-[11px] text-left border-collapse">
+      <thead>
+        <tr class="bg-gray-100 border-b border-gray-800 font-semibold text-gray-900">
+          <th class="py-1.5 px-2 text-center w-8 border-r border-gray-800">#</th>
+          <th class="py-1.5 px-2 border-r border-gray-800">Item</th>
+          <th class="py-1.5 px-2 text-center w-14 border-r border-gray-800">HSN</th>
+          <th class="py-1.5 px-2 text-center w-12 border-r border-gray-800">Qty</th>
+          <th class="py-1.5 px-2 text-center w-12 border-r border-gray-800">Per</th>
+          <th class="py-1.5 px-2 text-right w-20 border-r border-gray-800">Rate/Item</th>
+          <th class="py-1.5 px-2 text-right w-24 border-r border-gray-800">Taxable Value</th>
+          <th class="py-1.5 px-2 text-right w-24 border-r border-gray-800">Tax</th>
+          <th class="py-1.5 px-2 text-right w-24">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        {% set item_name = item.product_name_snapshot if item.product_name_snapshot is defined else item.name %}
+        {% set item_hsn = item.hsn_sac_snapshot if item.hsn_sac_snapshot is defined else (item.hsn_sac or '-') %}
+        {% set item_qty = item.quantity if item.quantity is defined else item.qty %}
+        {% set item_unit = item.unit if item.unit is defined else (item.product.unit if item.product and item.product.unit else 'pcs') %}
+        {% set item_rate = item.unit_price if item.unit_price is defined else item.price %}
+        {% set item_taxable = item.taxable_value %}
+        {% set item_tax_amt = item.tax_amount if item.tax_amount is defined else item.gst %}
+        {% set item_tax_rate = item.gst_rate %}
+        {% set item_amt = item.total %}
+        <tr class="border-b border-gray-300">
+          <td class="py-1.5 px-2 text-center border-r border-gray-800 text-gray-600">{{ loop.index }}</td>
+          <td class="py-1.5 px-2 border-r border-gray-800 font-bold text-gray-950">{{ item_name }}</td>
+          <td class="py-1.5 px-2 text-center border-r border-gray-800 font-mono text-gray-700">{{ item_hsn }}</td>
+          <td class="py-1.5 px-2 text-center border-r border-gray-800 font-semibold">{{ item_qty }}</td>
+          <td class="py-1.5 px-2 text-center border-r border-gray-800 text-gray-600 lowercase">{{ item_unit }}</td>
+          <td class="py-1.5 px-2 text-right border-r border-gray-800 font-mono">{{ "%.2f"|format(item_rate) }}</td>
+          <td class="py-1.5 px-2 text-right border-r border-gray-800 font-mono font-medium">{{ "%.2f"|format(item_taxable) }}</td>
+          <td class="py-1.5 px-2 text-right border-r border-gray-800 font-mono">
+            <div>{{ "%.2f"|format(item_tax_amt) }}</div>
+            <div class="text-[9px] text-gray-500">({{ "%.0f"|format(item_tax_rate) }}%)</div>
+          </td>
+          <td class="py-1.5 px-2 text-right font-mono font-bold text-gray-950">{{ "%.2f"|format(item_amt) }}</td>
+        </tr>
+        {% endfor %}
+
+        <!-- Empty rows for spacing -->
+        <tr class="h-4 border-b border-gray-200">
+          <td class="border-r border-gray-800"></td>
+          <td class="border-r border-gray-800"></td>
+          <td class="border-r border-gray-800"></td>
+          <td class="border-r border-gray-800"></td>
+          <td class="border-r border-gray-800"></td>
+          <td class="border-r border-gray-800"></td>
+          <td class="border-r border-gray-800"></td>
+          <td class="border-r border-gray-800"></td>
+          <td></td>
+        </tr>
+
+        <!-- Summary Rows inside table structure -->
+        <tr class="border-t border-gray-400">
+          <td colspan="6" class="border-r border-gray-800"></td>
+          <td colspan="2" class="py-1 px-2 text-right border-r border-gray-800 text-gray-700 italic">Subtotal</td>
+          <td class="py-1 px-2 text-right font-mono font-medium text-gray-900">{{ "%.2f"|format(subtotal) }}</td>
+        </tr>
+        {% if discount and discount > 0 %}
+        <tr>
+          <td colspan="6" class="border-r border-gray-800"></td>
+          <td colspan="2" class="py-1 px-2 text-right border-r border-gray-800 text-red-600 italic">Discount</td>
+          <td class="py-1 px-2 text-right font-mono text-red-600">-{{ "%.2f"|format(discount) }}</td>
+        </tr>
+        {% endif %}
+        <tr>
+          <td colspan="6" class="border-r border-gray-800"></td>
+          <td colspan="2" class="py-1 px-2 text-right border-r border-gray-800 text-gray-700 italic">Taxable Amount</td>
+          <td class="py-1 px-2 text-right font-mono font-medium text-gray-900">{{ "%.2f"|format(taxable_value) }}</td>
+        </tr>
+        {% if is_interstate %}
+        <tr>
+          <td colspan="6" class="border-r border-gray-800"></td>
+          <td colspan="2" class="py-1 px-2 text-right border-r border-gray-800 text-gray-700 italic">IGST</td>
+          <td class="py-1 px-2 text-right font-mono text-gray-900">{{ "%.2f"|format(igst) }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="border-r border-gray-800"></td>
+          <td colspan="2" class="py-1 px-2 text-right border-r border-gray-800 text-gray-700 italic">CGST</td>
+          <td class="py-1 px-2 text-right font-mono text-gray-900">{{ "%.2f"|format(cgst) }}</td>
+        </tr>
+        <tr>
+          <td colspan="6" class="border-r border-gray-800"></td>
+          <td colspan="2" class="py-1 px-2 text-right border-r border-gray-800 text-gray-700 italic">SGST</td>
+          <td class="py-1 px-2 text-right font-mono text-gray-900">{{ "%.2f"|format(sgst) }}</td>
+        </tr>
+        {% endif %}
+        <tr>
+          <td colspan="6" class="border-r border-gray-800"></td>
+          <td colspan="2" class="py-1 px-2 text-right border-r border-gray-800 text-emerald-700 italic">Round Off</td>
+          <td class="py-1 px-2 text-right font-mono text-emerald-700">0.00</td>
+        </tr>
+
+        <!-- Table Total Row -->
+        <tr class="border-t-2 border-gray-800 bg-gray-50 font-bold text-gray-950">
+          <td colspan="2" class="py-2 px-3 text-left border-r border-gray-800 font-extrabold uppercase">Total</td>
+          <td class="border-r border-gray-800"></td>
+          <td class="py-2 px-2 text-center border-r border-gray-800 font-extrabold">{{ total_qty }}</td>
+          <td class="border-r border-gray-800"></td>
+          <td class="border-r border-gray-800"></td>
+          <td class="border-r border-gray-800"></td>
+          <td class="border-r border-gray-800"></td>
+          <td class="py-2 px-2 text-right font-mono font-extrabold text-sm text-gray-950">Rs.{{ "%.2f"|format(total) }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 5. Amount Chargeable in Words Bar -->
+  <div class="border-b border-gray-800 px-3 py-2 flex justify-between items-center bg-gray-50/50 text-[11px]">
+    <div>
+      <span class="font-bold text-gray-950">Amount Chargeable (in words):</span>
+      <span class="text-gray-900 ml-1 font-medium">{{ amount_in_words }}</span>
+    </div>
+    <div class="italic text-gray-500 font-serif text-[10px]">E & O.E</div>
+  </div>
+
+  <!-- 6. HSN/SAC Tax Breakdown Table -->
+  <div class="overflow-x-auto border-b border-gray-800">
+    <table class="w-full text-[11px] text-left border-collapse">
+      <thead>
+        <tr class="bg-gray-100 border-b border-gray-800 font-semibold text-gray-900 text-center">
+          <th rowspan="2" class="py-1.5 px-2 border-r border-gray-800 w-28">HSN/SAC</th>
+          <th rowspan="2" class="py-1.5 px-2 border-r border-gray-800 text-right w-32">Taxable Value</th>
+          {% if is_interstate %}
+            <th colspan="2" class="py-1 px-2 border-r border-gray-800 border-b border-gray-800">Integrated Tax</th>
+          {% else %}
+            <th colspan="2" class="py-1 px-2 border-r border-gray-800 border-b border-gray-800">Central Tax</th>
+            <th colspan="2" class="py-1 px-2 border-r border-gray-800 border-b border-gray-800">State Tax</th>
+          {% endif %}
+          <th rowspan="2" class="py-1.5 px-2 text-right w-32">Total Tax Amount</th>
+        </tr>
+        <tr class="bg-gray-100 border-b border-gray-800 font-semibold text-gray-900 text-center text-[10px]">
+          {% if is_interstate %}
+            <th class="py-1 px-2 border-r border-gray-800 w-16">Rate</th>
+            <th class="py-1 px-2 border-r border-gray-800 text-right w-24">Amount</th>
+          {% else %}
+            <th class="py-1 px-2 border-r border-gray-800 w-14">Rate</th>
+            <th class="py-1 px-2 border-r border-gray-800 text-right w-20">Amount</th>
+            <th class="py-1 px-2 border-r border-gray-800 w-14">Rate</th>
+            <th class="py-1 px-2 border-r border-gray-800 text-right w-20">Amount</th>
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in hsn_breakdown %}
+        <tr class="border-b border-gray-200">
+          <td class="py-1 px-2 border-r border-gray-800 font-mono text-center">{{ row.hsn_sac }}</td>
+          <td class="py-1 px-2 border-r border-gray-800 text-right font-mono">{{ "%.2f"|format(row.taxable_value) }}</td>
+          {% if is_interstate %}
+            <td class="py-1 px-2 border-r border-gray-800 text-center font-mono">{{ "%.0f"|format(row.gst_rate) }}%</td>
+            <td class="py-1 px-2 border-r border-gray-800 text-right font-mono">{{ "%.2f"|format(row.igst_amount) }}</td>
+          {% else %}
+            <td class="py-1 px-2 border-r border-gray-800 text-center font-mono">{{ "%.1f"|format(row.half_rate) }}%</td>
+            <td class="py-1 px-2 border-r border-gray-800 text-right font-mono">{{ "%.2f"|format(row.cgst_amount) }}</td>
+            <td class="py-1 px-2 border-r border-gray-800 text-center font-mono">{{ "%.1f"|format(row.half_rate) }}%</td>
+            <td class="py-1 px-2 border-r border-gray-800 text-right font-mono">{{ "%.2f"|format(row.sgst_amount) }}</td>
+          {% endif %}
+          <td class="py-1 px-2 text-right font-mono font-medium">{{ "%.2f"|format(row.total_tax_amount) }}</td>
+        </tr>
+        {% endfor %}
+        <!-- Total HSN Row -->
+        <tr class="bg-gray-50 border-t-2 border-gray-800 font-bold text-gray-950">
+          <td class="py-1.5 px-2 border-r border-gray-800 text-center uppercase">TOTAL</td>
+          <td class="py-1.5 px-2 border-r border-gray-800 text-right font-mono">{{ "%.2f"|format(hsn_totals.taxable_value) }}</td>
+          {% if is_interstate %}
+            <td class="border-r border-gray-800"></td>
+            <td class="py-1.5 px-2 border-r border-gray-800 text-right font-mono">{{ "%.2f"|format(hsn_totals.igst_amount) }}</td>
+          {% else %}
+            <td class="border-r border-gray-800"></td>
+            <td class="py-1.5 px-2 border-r border-gray-800 text-right font-mono">{{ "%.2f"|format(hsn_totals.cgst_amount) }}</td>
+            <td class="border-r border-gray-800"></td>
+            <td class="py-1.5 px-2 border-r border-gray-800 text-right font-mono">{{ "%.2f"|format(hsn_totals.sgst_amount) }}</td>
+          {% endif %}
+          <td class="py-1.5 px-2 text-right font-mono font-bold">{{ "%.2f"|format(hsn_totals.total_tax_amount) }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 7. Amount Payable Banner -->
+  <div class="border-b border-gray-800 px-4 py-2 flex justify-end items-center bg-gray-50">
+    <div class="text-right">
+      <span class="text-sm font-semibold text-gray-800">Amount Payable:</span>
+      <span class="text-base md:text-lg font-extrabold text-gray-950 ml-2 font-mono">Rs.{{ "%.2f"|format(total) }}</span>
+    </div>
+  </div>
+
+  <!-- 8. Bottom 3-Box Section (Transport Details | Verify Online QR | Authorized Signatory) -->
+  <div class="grid grid-cols-1 md:grid-cols-3 border-b border-gray-800 divide-y md:divide-y-0 md:divide-x divide-gray-800 text-[11px]">
+    <!-- Box 1: Transport Details (Replaces Bank Details) -->
+    <div class="p-3 space-y-1.5 leading-tight">
+      <div class="font-bold text-xs text-gray-950 uppercase tracking-wide">Transport Details:</div>
+      <div class="pt-1 space-y-1">
+        <div class="flex justify-between"><span class="text-gray-600">Transporter:</span> <span class="font-semibold text-gray-900">{{ transport_details.transporter_name }}</span></div>
+        <div class="flex justify-between"><span class="text-gray-600">Vehicle / LR No.:</span> <span class="font-mono font-semibold text-gray-900">{{ transport_details.vehicle_no }}</span></div>
+        <div class="flex justify-between"><span class="text-gray-600">Dispatch Date:</span> <span class="font-medium text-gray-900">{{ transport_details.dispatch_date }}</span></div>
+        <div class="flex justify-between"><span class="text-gray-600">Place of Supply:</span> <span class="font-medium text-gray-900">{{ transport_details.place_of_supply }}</span></div>
+      </div>
+    </div>
+
+    <!-- Box 2: Verify Bill Online QR (Replaces UPI QR) -->
+    <div class="p-3 flex flex-col items-center justify-center text-center">
+      <div class="font-bold text-xs text-gray-950 mb-1.5 uppercase tracking-wide">Verify Bill Online:</div>
+      <div class="p-1 border border-gray-300 rounded bg-white shadow-sm inline-block">
+        <img src="{{ qr_code_b64 }}" alt="Verify Bill Online QR Code" class="w-24 h-24 object-contain" />
+      </div>
+      <div class="text-[10px] text-gray-500 mt-1">Scan to verify invoice authenticity</div>
+    </div>
+
+    <!-- Box 3: Authorized Signatory -->
+    <div class="p-3 flex flex-col justify-between text-right">
+      <div class="font-bold text-xs text-gray-950">For {{ seller.name }}</div>
+      <div class="my-5"></div>
+      <div class="pt-1 border-t border-gray-400 text-center text-[10px] font-semibold text-gray-700">
+        Authorized Signatory
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. Notes & Terms Section -->
+  <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-gray-800 text-[11px]">
+    <!-- Left: Notes -->
+    <div class="p-3 space-y-1">
+      <div class="font-bold text-gray-950">Notes:</div>
+      <p class="text-gray-700">Thank you for your business!</p>
+    </div>
+
+    <!-- Right: Terms and Conditions -->
+    <div class="p-3 space-y-1">
+      <div class="font-bold text-gray-950">Terms and Conditions:</div>
+      <ol class="list-decimal list-inside text-gray-700 space-y-0.5 text-[10px]">
+        <li>Payment due within 30 days.</li>
+        <li>Goods once sold will not be taken back.</li>
+      </ol>
+    </div>
+  </div>
+
+</div>
+
+<!-- 10. Document Page Footer -->
+<div class="text-center text-[11px] text-gray-400 py-2">
+  Page 1 / 1 &bull; This is a computer generated document
+</div>

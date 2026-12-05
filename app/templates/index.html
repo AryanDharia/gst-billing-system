@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Product Management - GST Billing{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto bg-gray-800 rounded-2xl shadow-lg p-6 sm:p-8 border border-gray-700">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-3xl font-bold text-blue-400">Product Management</h1>
+    <a href="{{ url_for('main.view_cart') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg font-bold text-sm transition">
+      View Cart &rarr;
+    </a>
+  </div>
+
+  <!-- Add Product Form -->
+  <form action="{{ url_for('main.add_product') }}" method="POST" class="space-y-4 mb-8 bg-gray-900/60 p-4 rounded-xl border border-gray-700">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+      <input type="text" name="pid" placeholder="Product ID / SKU" required class="w-full px-4 py-2 bg-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+      <input type="text" name="name" placeholder="Product Name" required class="w-full px-4 py-2 bg-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+      <input type="number" step="0.01" name="price" placeholder="Price (₹)" required class="w-full px-4 py-2 bg-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+      <input type="number" step="0.01" name="gst" placeholder="GST % (e.g. 18)" required class="w-full px-4 py-2 bg-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+    </div>
+    <div class="flex justify-end">
+      <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-bold text-sm transition">
+        Add Product
+      </button>
+    </div>
+  </form>
+
+  <!-- Products List -->
+  <div class="flex justify-between items-center mb-4">
+    <h2 class="text-xl font-bold text-gray-200">Available Products</h2>
+    <a href="{{ url_for('products.index') }}" class="text-xs text-blue-400 hover:underline">Full Inventory Table &rarr;</a>
+  </div>
+
+  <div class="overflow-x-auto rounded-lg border border-gray-700">
+    <table class="w-full text-sm text-left">
+      <thead class="bg-gray-700 text-gray-200">
+        <tr>
+          <th class="px-4 py-3">Product ID</th>
+          <th class="px-4 py-3">Name</th>
+          <th class="px-4 py-3">Price</th>
+          <th class="px-4 py-3">GST %</th>
+          <th class="px-4 py-3 text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-700">
+        {% for pid, p in products.items() %}
+        <tr class="hover:bg-gray-700/50">
+          <td class="px-4 py-3 font-mono text-gray-300">{{ pid }}</td>
+          <td class="px-4 py-3 font-medium">{{ p.name }}</td>
+          <td class="px-4 py-3">₹{{ "%.2f"|format(p.price) }}</td>
+          <td class="px-4 py-3">{{ "%.2f"|format(p.gst) }}%</td>
+          <td class="px-4 py-3 text-right">
+            <form action="{{ url_for('main.add_to_cart') }}" method="POST" class="inline-flex gap-2 items-center justify-end">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="pid" value="{{ pid }}">
+              <input type="number" name="qty" value="1" min="1" class="w-16 px-2 py-1 bg-gray-700 rounded text-white text-center focus:outline-none">
+              <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-lg text-xs font-semibold transition">
+                Add to Cart
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" class="px-4 py-6 text-center text-gray-400">No products added yet. Add your first product above.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Cart Button -->
+  <div class="mt-6 flex justify-end">
+    <a href="{{ url_for('main.view_cart') }}" class="bg-blue-600 hover:bg-blue-700 px-6 py-2 rounded-lg font-bold text-white transition">
+      View Cart
+    </a>
+  </div>
+</div>
+{% endblock %}

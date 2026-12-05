@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Seller & Business Settings - GST Billing{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto bg-gray-800 p-8 rounded-2xl shadow-xl border border-gray-700">
+  <div class="flex justify-between items-center mb-6 border-b border-gray-700 pb-4">
+    <div>
+      <h1 class="text-2xl font-bold text-blue-400">Seller & Business Profile</h1>
+      <p class="text-xs text-gray-400 mt-1">Configure the seller name, address, and GST details printed on all tax invoices</p>
+    </div>
+    <a href="{{ url_for('main.home') }}" class="text-gray-400 hover:text-white text-sm">&larr; Back to Billing</a>
+  </div>
+
+  <form action="{{ url_for('main.business_settings') }}" method="POST" class="space-y-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div>
+      <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wide mb-1">
+        Seller / Business Name *
+      </label>
+      <input type="text" name="name" value="{{ business.name }}" required
+             placeholder="e.g. A K Dharia & Co."
+             class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+      <span class="text-xs text-gray-400">This name will appear on the top bar, in invoices, and on generated PDFs.</span>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wide mb-1">
+          GSTIN Number *
+        </label>
+        <input type="text" name="gstin" value="{{ business.gstin }}" required
+               placeholder="e.g. 27AACPD1661L1ZU"
+               class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white font-mono uppercase focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wide mb-1">
+          Home State (for GST Rules) *
+        </label>
+        <input type="text" name="state" value="{{ business.state }}" required
+               placeholder="e.g. Maharashtra"
+               class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <span class="text-xs text-gray-400">Used to decide CGST+SGST vs IGST.</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wide mb-1">
+          Contact Phone
+        </label>
+        <input type="text" name="phone" value="{{ business.phone or '' }}"
+               placeholder="e.g. 9869465462"
+               class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wide mb-1">
+          Contact Email
+        </label>
+        <input type="email" name="email" value="{{ business.email or '' }}"
+               placeholder="e.g. contact@business.com"
+               class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wide mb-1">
+        Business Registered Address
+      </label>
+      <textarea name="address" rows="3"
+                placeholder="Building No, Street, City, Pincode"
+                class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">{{ business.address or '' }}</textarea>
+    </div>
+
+    <div class="pt-4 border-t border-gray-700 flex justify-between items-center">
+      <a href="{{ url_for('main.home') }}" class="text-gray-400 hover:text-white text-sm">Cancel</a>
+      <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg text-sm shadow-md transition flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+        </svg>
+        Save Seller Details
+      </button>
+    </div>
+  </form>
+
+  <!-- Danger Zone / Data Management -->
+  <div class="mt-10 pt-6 border-t border-gray-700">
+    <div class="flex items-center gap-2 mb-2">
+      <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      <h2 class="text-lg font-bold text-red-400">Data Management & Reset Options</h2>
+    </div>
+    <p class="text-xs text-gray-400 mb-6">Manage data lifecycle. Delete or clear individual sections or perform a fresh-start wipe.</p>
+
+    <div class="space-y-4">
+      <!-- 1. Clear Inventory -->
+      <div class="bg-gray-900/60 p-4 rounded-xl border border-gray-700/80 flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h3 class="text-sm font-semibold text-gray-200">Clear Inventory</h3>
+          <p class="text-xs text-gray-400">Deletes all products and catalog items from the database.</p>
+        </div>
+        <form action="{{ url_for('products.clear_all') }}" method="POST" onsubmit="return confirm('⚠️ WARNING: Are you sure you want to delete ALL inventory products?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="bg-red-800/80 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-xs font-semibold transition">
+            Clear All Inventory
+          </button>
+        </form>
+      </div>
+
+      <!-- 2. Clear Customers -->
+      <div class="bg-gray-900/60 p-4 rounded-xl border border-gray-700/80 flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h3 class="text-sm font-semibold text-gray-200">Clear Customer Directory</h3>
+          <p class="text-xs text-gray-400">Deletes all registered customers from the database.</p>
+        </div>
+        <form action="{{ url_for('customers.clear_all') }}" method="POST" onsubmit="return confirm('⚠️ WARNING: Are you sure you want to delete ALL customer directory records?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="bg-red-800/80 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-xs font-semibold transition">
+            Clear Customer Directory
+          </button>
+        </form>
+      </div>
+
+      <!-- 3. Clear Invoices -->
+      <div class="bg-gray-900/60 p-4 rounded-xl border border-gray-700/80 flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h3 class="text-sm font-semibold text-gray-200">Clear Invoices History</h3>
+          <p class="text-xs text-gray-400">Permanently erases all generated GST invoices and line-item snapshots.</p>
+        </div>
+        <form action="{{ url_for('invoices.clear_all') }}" method="POST" onsubmit="return confirm('⚠️ WARNING: Are you sure you want to delete ALL invoice history?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="bg-red-800/80 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-xs font-semibold transition">
+            Clear Invoices History
+          </button>
+        </form>
+      </div>
+
+      <!-- 4. Wipe Entire System -->
+      <div class="bg-red-950/40 p-4 rounded-xl border border-red-800/60 flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h3 class="text-sm font-bold text-red-300">Wipe All Application Data (Fresh Start)</h3>
+          <p class="text-xs text-red-200/70">Wipes all products, customers, and invoices in one step. Seller profile will be preserved.</p>
+        </div>
+        <form action="{{ url_for('main.reset_all_data') }}" method="POST" onsubmit="return confirm('🚨 CRITICAL: Are you sure you want to completely erase ALL inventory, customers, and invoices? This cannot be undone!');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-xs font-bold transition">
+            Reset Everything
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
