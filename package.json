@@ -1,0 +1,12 @@
+{
+  "name": "gst-billing-system",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -i ./frontend/src/input.css -o ./frontend/static/css/tailwind.css --minify",
+    "watch:css": "tailwindcss -i ./frontend/src/input.css -o ./frontend/static/css/tailwind.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}

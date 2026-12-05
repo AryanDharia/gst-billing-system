@@ -1,5 +1,5 @@
 import os
-from flask import Flask
+from flask import Flask, send_from_directory
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from flask_wtf.csrf import CSRFProtect
@@ -18,7 +18,10 @@ def create_app(config_name=None):
     template_dir = os.path.abspath(
         os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "templates")
     )
-    app = Flask(__name__, template_folder=template_dir)
+    static_dir = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "static")
+    )
+    app = Flask(__name__, template_folder=template_dir, static_folder=static_dir)
     app.config.from_object(config_by_name.get(config_name, config_by_name["default"]))
 
     # Initialize extensions
@@ -65,5 +68,11 @@ def create_app(config_name=None):
             "seller_email": app.config.get("SELLER_EMAIL", ""),
             "business": None,
         }
+
+    @app.route("/favicon.ico")
+    def favicon():
+        return send_from_directory(
+            app.static_folder, "favicon.ico", mimetype="image/vnd.microsoft.icon"
+        )
 
     return app
