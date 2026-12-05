@@ -15,7 +15,10 @@ def create_app(config_name=None):
     if config_name is None:
         config_name = os.environ.get("FLASK_ENV", "development")
 
-    app = Flask(__name__)
+    template_dir = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "templates")
+    )
+    app = Flask(__name__, template_folder=template_dir)
     app.config.from_object(config_by_name.get(config_name, config_by_name["default"]))
 
     # Initialize extensions

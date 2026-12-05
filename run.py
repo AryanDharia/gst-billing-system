@@ -1,4 +1,9 @@
 import os
+import sys
+
+# Add backend/ to Python path so 'app' and 'config' resolve cleanly
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "backend"))
+
 from app import create_app, db
 from app.models.business import Business
 from app.models.product import Product
